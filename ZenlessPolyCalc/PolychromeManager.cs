@@ -30,9 +30,17 @@ namespace ZenlessPolyCalc
             results.TotalPolychromes += (daysLeft - 1) * DailyPolychromes; //we assume we already got today's dailies
             //weeklies
             results.TotalPolychromes += WeeklyPolychromes * ((int)Math.Round((decimal)(daysLeft / 7), MidpointRounding.AwayFromZero)); //rounding up because should be able to get weeklies on final day!
-            //a patch is roughly 6 weeks, cycling between shiyu and deadly assault. This won't be entirely accurate as we don't know whether this month started with shiyu or deadly assault. We'll assume it started with deadly assault
+
+            //events! this also contains all endgame polys (shiyu and deadly assault) so no need to calculate anything else!
+            results.TotalPolychromes += configManager.RemainingEventPolychromes;
+
+            return results;
+        }
+        private int CalculateRemainingEndgamePolys()
+        {
+            //note, this is not 100% accurate, but a decent guess
+            TimeSpan dateDiff = configManager.PatchEndDate.Subtract(DateTime.Now.Date);
             int weeksLeft = (int)(Math.Round((decimal)(dateDiff.Days) / 7));
-            //we'll split the weeks left, half assuming shiyu, half deadly assault
             int deadlyAssaultsLeft = 0;
             int shiyusLeft = 0;
             //if no weeks left, we'll assume we don't even have time for final endgame mode
@@ -45,21 +53,9 @@ namespace ZenlessPolyCalc
                 {
                     //odd number of weeks!
                     deadlyAssaultsLeft += 1;
-                } 
+                }
             }
-            results.TotalPolychromes += deadlyAssaultsLeft * DeadlyAssaultPolychromesPerCycle;
-
-            short tempShiyuPolychromes = ShiyuPolychromesPerCycle;
-            if(configManager.AssumeShiyuARank)
-            {
-                tempShiyuPolychromes -= 80; //if we only get A ranks on shiyu, we miss out on 80 polychromes
-            }
-            results.TotalPolychromes += shiyusLeft * tempShiyuPolychromes;
-
-            //events!
-            results.TotalPolychromes += configManager.RemainingEventPolychromes;
-
-            return results;
+            return deadlyAssaultsLeft * DeadlyAssaultPolychromesPerCycle;
         }
 
         public int PullsNeededForWishlistItem(WishlistItem wishlist)
